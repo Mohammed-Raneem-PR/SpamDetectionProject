@@ -76,7 +76,7 @@ export default function Login() {
             <ShieldCheck className="h-7 w-7" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            ShieldAI Spam Radar
+            ShieldAI
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Machine Learning Powered Social Network Defense
