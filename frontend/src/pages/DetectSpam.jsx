@@ -519,6 +519,67 @@ export default function DetectSpam() {
                   </div>
                 </div>
               </div>
+            ) : result.results ? (
+              /* Batch File Summary + Per-Line Results */
+              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md p-6 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div>
+                    <h4 className="text-base font-bold text-slate-900">Batch Scan Summary</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Evaluated {result.total ?? result.results.length} messages with Linear SVM
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {result.results.length} items
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="text-[11px] font-medium text-slate-500">Total</div>
+                    <div className="text-lg font-extrabold text-slate-900">{result.total ?? result.results.length}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                    <div className="text-[11px] font-medium text-emerald-700">Safe (Ham)</div>
+                    <div className="text-lg font-extrabold text-emerald-700">{result.ham ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200/70">
+                    <div className="text-[11px] font-medium text-rose-700">Spam</div>
+                    <div className="text-lg font-extrabold text-rose-700">{result.spam ?? 0}</div>
+                  </div>
+                </div>
+
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs pt-1">
+                  {result.results.map((item, idx) => (
+                    <div key={idx} className="py-2.5 flex items-center justify-between gap-2">
+                      <span className="truncate text-slate-700" title={item.message}>
+                        {item.message}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                          item.prediction === "Spam"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        }`}
+                      >
+                        {item.prediction} ({item.confidence}%)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                  <span>Evaluated with Linear SVM</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(JSON.stringify(result, null, 2))}
+                    className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 font-semibold"
+                  >
+                    <Copy className="h-3 w-3" />
+                    <span>{copied ? "Copied!" : "Copy Report"}</span>
+                  </button>
+                </div>
+              </div>
             ) : (
               /* Prediction Result Card */
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md p-6 space-y-5 animate-in fade-in duration-200">
@@ -617,29 +678,6 @@ export default function DetectSpam() {
                     <Copy className="h-3 w-3" />
                     <span>{copied ? "Copied!" : "Copy Report"}</span>
                   </button>
-                </div>
-              </div>
-            )}
-
-            {/* Batch File Results Table */}
-            {result?.results && (
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-5 space-y-3">
-                <h4 className="text-sm font-bold text-slate-900">Batch Scan Results ({result.results.length})</h4>
-                <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs">
-                  {result.results.map((item, idx) => (
-                    <div key={idx} className="py-2 flex items-center justify-between gap-2">
-                      <span className="truncate max-w-[200px] text-slate-700">{item.message}</span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                          item.prediction === "Spam"
-                            ? "bg-rose-50 text-rose-700"
-                            : "bg-emerald-50 text-emerald-700"
-                        }`}
-                      >
-                        {item.prediction} ({item.confidence}%)
-                      </span>
-                    </div>
-                  ))}
                 </div>
               </div>
             )}
